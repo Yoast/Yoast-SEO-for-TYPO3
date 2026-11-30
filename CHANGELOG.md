@@ -21,6 +21,7 @@ We will follow [Semantic Versioning](http://semver.org/).
   lookups resolve against the current page
 - Yoast header is shown again in the page module "All languages" view
 - Disabling the analysis on a page only removes the prominent words of that page's language
+- AJAX endpoints no longer return an HTTP 500 on malformed JSON
 
 ### Removed
 
