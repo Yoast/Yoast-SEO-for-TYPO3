@@ -18,6 +18,10 @@ We will follow [Semantic Versioning](http://semver.org/).
 - Editors without access to `tx_yoastseo_prominent_word` can delete analyzed pages again; the prominent words of the
   deleted page tree are removed beforehand by a new `ProminentWordDeletePreparationHook`
 
+### Removed
+
+- Unused `Resources/Public/JavaScript/dist/plugin.js` (leftover since 12.0.0)
+
 ## [12.1.4] November 4, 2026
 
 ### Fixed
