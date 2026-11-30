@@ -30,7 +30,10 @@ import {
 } from "@yoast/yoast-seo-for-typo3/types/yoast"
 
 class YoastPlugin {
-  public initialize(configuration: YoastConfig): void {
+  public initialize(
+    configuration: YoastConfig,
+    getBody?: () => Promise<string>
+  ): void {
     YoastConfiguration.setFromInitialization(configuration)
     this.initializeState()
 
@@ -42,8 +45,19 @@ class YoastPlugin {
     }
 
     DocumentService.ready().then(() => {
-      this.previewRequest(configuration.requestData)
+      this.previewRequest(configuration.requestData, getBody)
     })
+  }
+
+  public reload(
+    configuration: YoastConfig,
+    getBody?: () => Promise<string>
+  ): void {
+    YoastConfiguration.setFromInitialization(configuration)
+    // Clear the old record, so nothing analyses or shows it while the new one loads
+    store.setState({ content: undefined, analysis: undefined })
+    this.initializeState()
+    this.previewRequest(configuration.requestData, getBody)
   }
 
   private initializeState(): void {
@@ -57,7 +71,10 @@ class YoastPlugin {
     store.setState(initialState)
   }
 
-  private async previewRequest(requestData: YoastRequestData): Promise<void> {
+  private async previewRequest(
+    requestData: YoastRequestData,
+    getBody?: () => Promise<string>
+  ): Promise<void> {
     FrontendRequest.request(requestData)
       .then(async (response: AjaxResponse) => {
         const data = await response.resolve<YoastContent | RequestError>()
@@ -67,6 +84,7 @@ class YoastPlugin {
           })
           return
         }
+        if (getBody) data.body = await getBody()
         store.setState({ content: data })
         if (!YoastConfiguration.isAnalysisEnabled()) {
           return

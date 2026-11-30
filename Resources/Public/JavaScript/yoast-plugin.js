@@ -14,7 +14,7 @@ import { getScoreFromResult, scoreToRating, } from "@yoast/yoast-seo-for-typo3/h
 import SnippetPreview from "@yoast/yoast-seo-for-typo3/snippet-preview.js";
 import StatusIcon from "@yoast/yoast-seo-for-typo3/status-icon.js";
 class YoastPlugin {
-    initialize(configuration) {
+    initialize(configuration, getBody) {
         YoastConfiguration.setFromInitialization(configuration);
         this.initializeState();
         new FocusKeyphrase().init();
@@ -24,8 +24,15 @@ class YoastPlugin {
             new AnalysisResult().init();
         }
         DocumentService.ready().then(() => {
-            this.previewRequest(configuration.requestData);
+            this.previewRequest(configuration.requestData, getBody);
         });
+    }
+    reload(configuration, getBody) {
+        YoastConfiguration.setFromInitialization(configuration);
+        // Clear the old record, so nothing analyses or shows it while the new one loads
+        store.setState({ content: undefined, analysis: undefined });
+        this.initializeState();
+        this.previewRequest(configuration.requestData, getBody);
     }
     initializeState() {
         let initialState = {
@@ -37,7 +44,7 @@ class YoastPlugin {
         }
         store.setState(initialState);
     }
-    async previewRequest(requestData) {
+    async previewRequest(requestData, getBody) {
         FrontendRequest.request(requestData)
             .then(async (response) => {
             const data = await response.resolve();
@@ -47,6 +54,8 @@ class YoastPlugin {
                 });
                 return;
             }
+            if (getBody)
+                data.body = await getBody();
             store.setState({ content: data });
             if (!YoastConfiguration.isAnalysisEnabled()) {
                 return;

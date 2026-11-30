@@ -1,0 +1,37 @@
+import { YoastConfig, YoastData, YoastFields, YoastKeyphrase, YoastUrls } from "@yoast/yoast-seo-for-typo3/types/yoast";
+declare class YoastConfigurationManager {
+    private static instance;
+    private fallbackLanguage;
+    private urls;
+    private cornerstone;
+    private focusKeyphrase;
+    private TCA;
+    private analysisEnabled;
+    private data;
+    private fieldSelectors;
+    private supportedLanguages;
+    private inclusiveLanguageEnabled;
+    private relatedKeyphrases;
+    private constructor();
+    static getInstance(): YoastConfigurationManager;
+    getUrl(key: keyof YoastUrls): string | null;
+    setUrl(key: keyof YoastUrls, url: string): void;
+    getFieldSelector(fieldName: keyof YoastFields): string | null;
+    getFieldSelectors(): YoastFields | null;
+    setFieldSelector(fieldName: keyof YoastFields, selector: string): void;
+    isTCA(): boolean;
+    isAnalysisEnabled(): boolean;
+    isCornerstone(): boolean;
+    setCornerstone(isCornerstone: boolean): void;
+    getData(dataKey: keyof YoastData): number | string | null;
+    getSupportedLanguage(locale: string): string;
+    setSupportedLanguages(languages: string[]): void;
+    isInclusiveLanguageEnabled(): boolean;
+    getFocusKeyphrase(): YoastKeyphrase | null;
+    setFocusKeyword(keyword: string): void;
+    setFocusKeywordSynonyms(synonyms: string): void;
+    getRelatedKeyphrases(): Record<string, YoastKeyphrase> | null;
+    setFromInitialization(configuration: YoastConfig): void;
+}
+declare const YoastConfiguration: YoastConfigurationManager;
+export default YoastConfiguration;

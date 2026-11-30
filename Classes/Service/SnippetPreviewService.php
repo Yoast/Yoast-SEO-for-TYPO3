@@ -36,7 +36,29 @@ class SnippetPreviewService
         RequestData $requestData,
         array $currentData,
         array $additionalConfiguration,
+        string $javaScriptModule = '@yoast/yoast-seo-for-typo3/yoast-plugin.js',
     ): void {
+        $this->pageRenderer->getJavaScriptRenderer()->addJavaScriptModuleInstruction(
+            JavaScriptModuleInstruction::create($javaScriptModule)->invoke(
+                'initialize',
+                $this->getConfiguration($requestData, $currentData, $additionalConfiguration)
+            )
+        );
+
+        $this->jsonTranslationsService->addTranslations();
+        $this->pageRenderer->addCssFile('EXT:yoast_seo/Resources/Public/CSS/yoast.min.css');
+    }
+
+    /**
+     * @param array<string, mixed> $currentData
+     * @param array<string, mixed> $additionalConfiguration
+     * @return array<string, mixed>
+     */
+    public function getConfiguration(
+        RequestData $requestData,
+        array $currentData,
+        array $additionalConfiguration,
+    ): array {
         $config = [
             'urls' => [
                 'workerUrl' => PathUtility::getPublicPathToResources() . '/JavaScript/dist/worker.js',
@@ -55,14 +77,6 @@ class SnippetPreviewService
             'requestData' => $requestData->toArray(),
         ];
 
-        $this->pageRenderer->getJavaScriptRenderer()->addJavaScriptModuleInstruction(
-            JavaScriptModuleInstruction::create('@yoast/yoast-seo-for-typo3/yoast-plugin.js')->invoke(
-                'initialize',
-                array_merge($config, $additionalConfiguration)
-            )
-        );
-
-        $this->jsonTranslationsService->addTranslations();
-        $this->pageRenderer->addCssFile('EXT:yoast_seo/Resources/Public/CSS/yoast.min.css');
+        return array_merge($config, $additionalConfiguration);
     }
 }
