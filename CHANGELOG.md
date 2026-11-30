@@ -19,6 +19,7 @@ We will follow [Semantic Versioning](http://semver.org/).
   deleted page tree are removed beforehand by a new `ProminentWordDeletePreparationHook`
 - TypoScript structured data now applies stdWrap to the configured value instead of the key name, and `field:`
   lookups resolve against the current page
+- Yoast header is shown again in the page module "All languages" view
 
 ### Removed
 
