@@ -17,6 +17,8 @@ We will follow [Semantic Versioning](http://semver.org/).
 - Content analysis no longer fails for languages without a Yoast Researcher, the default Researcher is used instead
 - Editors without access to `tx_yoastseo_prominent_word` can delete analyzed pages again; the prominent words of the
   deleted page tree are removed beforehand by a new `ProminentWordDeletePreparationHook`
+- TypoScript structured data now applies stdWrap to the configured value instead of the key name, and `field:`
+  lookups resolve against the current page
 
 ### Removed
 
