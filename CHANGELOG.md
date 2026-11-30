@@ -5,11 +5,26 @@ This changelog is according to [Keep a Changelog](http://keepachangelog.com).
 All notable changes to this project will be documented in this file.
 We will follow [Semantic Versioning](http://semver.org/).
 
-## [Unreleased]
+## UNRELEASED
+
+### Changed
+
+- Updated `yoastseo` to 3.7.0, the analysis worker resolves the language Researcher through the new
+  `yoastseo/researcher` entry point instead of a deep import from the package build
 
 ### Fixed
 
+- Content analysis no longer fails for languages without a Yoast Researcher, the default Researcher is used instead
+- Editors without access to `tx_yoastseo_prominent_word` can delete analyzed pages again; the prominent words of the
+  deleted page tree are removed beforehand by a new `ProminentWordDeletePreparationHook`
+- TypoScript structured data now applies stdWrap to the configured value instead of the key name, and `field:`
+  lookups resolve against the current page
+- Yoast header is shown again in the page module "All languages" view
 - Disabling the analysis on a page only removes the prominent words of that page's language
+
+### Removed
+
+- Unused `Resources/Public/JavaScript/dist/plugin.js` (leftover since 12.0.0)
 
 ## [12.1.4] November 4, 2026
 
