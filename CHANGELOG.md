@@ -5,6 +5,17 @@ This changelog is according to [Keep a Changelog](http://keepachangelog.com).
 All notable changes to this project will be documented in this file.
 We will follow [Semantic Versioning](http://semver.org/).
 
+## UNRELEASED
+
+### Changed
+
+- Updated `yoastseo` to 3.7.0, the analysis worker resolves the language Researcher through the new
+  `yoastseo/researcher` entry point instead of a deep import from the package build
+
+### Fixed
+
+- Content analysis no longer fails for languages without a Yoast Researcher, the default Researcher is used instead
+
 ## [12.1.4] November 4, 2026
 
 ### Fixed
