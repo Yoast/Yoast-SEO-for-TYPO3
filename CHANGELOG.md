@@ -20,6 +20,7 @@ We will follow [Semantic Versioning](http://semver.org/).
 - TypoScript structured data now applies stdWrap to the configured value instead of the key name, and `field:`
   lookups resolve against the current page
 - Yoast header is shown again in the page module "All languages" view
+- Disabling the analysis on a page only removes the prominent words of that page's language
 
 ### Removed
 
