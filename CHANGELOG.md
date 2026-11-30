@@ -5,7 +5,18 @@ This changelog is according to [Keep a Changelog](http://keepachangelog.com).
 All notable changes to this project will be documented in this file.
 We will follow [Semantic Versioning](http://semver.org/).
 
-## [Unreleased]
+## UNRELEASED
+
+### Changed
+
+- Updated `yoastseo` to 3.7.0, the analysis worker resolves the language Researcher through the new
+  `yoastseo/researcher` entry point instead of a deep import from the package build
+
+### Fixed
+
+- Content analysis no longer fails for languages without a Yoast Researcher, the default Researcher is used instead
+- Editors without access to `tx_yoastseo_prominent_word` can delete analyzed pages again; the prominent words of the
+  deleted page tree are removed beforehand by a new `ProminentWordDeletePreparationHook`
 
 ### Removed
 
