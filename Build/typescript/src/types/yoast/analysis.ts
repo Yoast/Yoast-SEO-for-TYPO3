@@ -9,10 +9,19 @@ export type PaperAttributes = {
   locale?: string
 }
 
+export type YoastMark = {
+  original?: string
+  marked?: string
+  position?: { startOffset: number; endOffset: number }
+}
+
 export type YoastAnalysisResultItem = {
   identifier: string
   score: number
   text: string
+  marks?: YoastMark[]
+  // Image alt text assessments flag images by src instead of marking text
+  flaggedItems?: (string | number)[]
 }
 
 export type YoastAnalysisResult = {
@@ -29,7 +38,7 @@ export type MappedResult = {
   score: number
   rating: string
   hasMarks: boolean
-  marker: string[]
+  marker: YoastMark[]
   id: string
   text: string
   markerId: string

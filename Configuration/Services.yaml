@@ -89,6 +89,11 @@ services:
       - name: event.listener
         identifier: 'yoast-seo/backend/modify-page-module-content'
 
+  YoastSeoForTypo3\YoastSeo\EventListener\VisualEditorButtonBarListener:
+    tags:
+      - name: event.listener
+        identifier: 'yoast-seo/backend/visual-editor-button-bar'
+
   YoastSeoForTypo3\YoastSeo\EventListener\FrontendRequestListener:
     tags:
       - name: event.listener

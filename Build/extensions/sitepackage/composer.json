@@ -1,19 +1,22 @@
 {
-    "name": "yoast-seo-for-typo3/sitepackage",
-    "type": "typo3-cms-extension",
-    "version": "1.0.0",
-    "description": "Test sitepackage for Yoast SEO for TYPO3",
-    "require": {
-        "georgringer/news": "*"
-    },
-    "extra": {
-        "typo3/cms": {
-            "extension-key": "sitepackage"
-        }
-    },
-    "autoload": {
-        "psr-4": {
-            "YoastSeoForTypo3\\Sitepackage\\": "Classes/"
-        }
-    }
+	"name": "yoast-seo-for-typo3/sitepackage",
+	"type": "typo3-cms-extension",
+	"version": "1.0.0",
+	"description": "Test sitepackage for Yoast SEO for TYPO3",
+	"require": {
+		"typo3/cms-lowlevel": "*",
+		"typo3/cms-fluid-styled-content": "*",
+		"typo3/cms-tstemplate": "*",
+		"georgringer/news": "*"
+	},
+	"extra": {
+		"typo3/cms": {
+			"extension-key": "sitepackage"
+		}
+	},
+	"autoload": {
+		"psr-4": {
+			"YoastSeoForTypo3\\Sitepackage\\": "Classes/"
+		}
+	}
 }

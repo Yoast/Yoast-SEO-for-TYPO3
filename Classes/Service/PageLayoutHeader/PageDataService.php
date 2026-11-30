@@ -21,9 +21,9 @@ class PageDataService
     /**
      * @return array<string, string>|null
      */
-    public function getCurrentPage(int $pageId, int $languageId, PageLayoutController|ModuleTemplate|null $parentObj): ?array
+    public function getCurrentPage(int $pageId, int $languageId, PageLayoutController|ModuleTemplate|null $parentObj = null): ?array
     {
-        if ((!$parentObj instanceof PageLayoutController && !$parentObj instanceof ModuleTemplate) || $pageId <= 0) {
+        if ($pageId <= 0) {
             return null;
         }
 

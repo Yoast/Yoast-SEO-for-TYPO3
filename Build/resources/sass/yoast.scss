@@ -376,3 +376,35 @@
     flex: 1 1 auto;
   }
 }
+
+.yoast-visual-editor-panel {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 400px;
+  overflow: auto;
+  z-index: 100;
+  padding: 16px;
+  background: var(--typo3-surface-container-low, #f4f4f4);
+  border-left: 1px solid var(--typo3-component-border-color, #d7d7d7);
+
+  .yoast-seo-score-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .card {
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--typo3-component-border-color, #d7d7d7);
+  }
+
+  .card-body {
+    padding: 12px 20px 16px;
+  }
+}

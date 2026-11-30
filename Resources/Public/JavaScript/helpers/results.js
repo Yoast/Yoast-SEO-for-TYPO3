@@ -50,15 +50,15 @@ export function mapResults(results = [], keywordKey = "") {
     });
 }
 function mapResult(result, key = "") {
-    const { score, identifier: id, text } = result;
+    const { score, identifier: id, text, marks = [], flaggedItems = [], } = result;
     let rating = scoreToRating(score);
     if (rating === "ok")
         rating = "OK";
     return {
         score,
         rating,
-        hasMarks: false,
-        marker: [],
+        hasMarks: marks.length > 0 || flaggedItems.length > 0,
+        marker: marks,
         id,
         text,
         markerId: key ? `${key}:${id}` : id,
