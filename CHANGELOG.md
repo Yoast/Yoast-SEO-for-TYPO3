@@ -15,6 +15,8 @@ We will follow [Semantic Versioning](http://semver.org/).
 ### Fixed
 
 - Content analysis no longer fails for languages without a Yoast Researcher, the default Researcher is used instead
+- Editors without access to `tx_yoastseo_prominent_word` can delete analyzed pages again; the prominent words of the
+  deleted page tree are removed beforehand by a new `ProminentWordDeletePreparationHook`
 
 ## [12.1.4] November 4, 2026
 
