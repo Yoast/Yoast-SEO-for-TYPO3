@@ -1,0 +1,14 @@
+{
+    "name": "yoast-seo-for-typo3/test-records",
+    "description": "Functional test fixture: a custom record table registered for Yoast SEO",
+    "type": "typo3-cms-extension",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "yoast-seo-for-typo3/yoast_seo": "*"
+    },
+    "extra": {
+        "typo3/cms": {
+            "extension-key": "test_records"
+        }
+    }
+}

@@ -1,0 +1,19 @@
+"pages"
+,"uid","pid","title","doktype","is_siteroot","sys_language_uid","l10n_parent","TSconfig"
+,1,0,"Home",1,1,0,0,""
+,2,1,"Detail",1,0,0,0,""
+,3,1,"Storage with preview page",254,0,0,0,"TCEMAIN.preview.tx_testrecords_item {
+    previewPageId = 2
+    useCacheHash = 1
+    useDefaultLanguageRecord = 0
+    fieldToParameterMap.uid = tx_testrecords[item]
+    additionalGetParameters.tx_testrecords.controller = Item
+    additionalGetParameters.tx_testrecords.action = show
+}"
+,4,1,"Storage without preview page",254,0,0,0,"TCEMAIN.preview.tx_testrecords_item.fieldToParameterMap.uid = tx_testrecords[item]"
+,5,1,"Detail (translated)",1,0,1,2,""
+"tx_testrecords_item"
+,"uid","pid","title","sys_language_uid","l10n_parent"
+,1,3,"Item",0,0
+,2,3,"Item (translated)",1,1
+,3,4,"Other item",0,0

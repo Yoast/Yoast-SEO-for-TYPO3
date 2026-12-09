@@ -1,0 +1,17 @@
+"pages"
+,"uid","pid","title","nav_title","slug","doktype","is_siteroot","hidden","sys_language_uid","l10n_parent","seo_title","description","og_title","og_description","twitter_title","no_index","no_follow","tx_yoastseo_robots_noimageindex"
+,1,0,"Home","","/",1,1,0,0,0,"Home SEO title","","","","",0,0,0
+,2,1,"Section","Section nav","/section",1,0,0,0,0,"","","","","",0,0,0
+,3,2,"Hidden","","/section/hidden",1,0,1,0,0,"","","","","",0,0,0
+,4,3,"Deep","","/section/hidden/deep",1,0,0,0,0,"Deep SEO title","Deep description","Deep OG title","Deep OG description","Deep Twitter title",1,1,1
+,5,1,"Folder","","/folder",254,0,0,0,0,"","","","","",0,0,0
+,6,5,"In folder","","/folder/in-folder",1,0,0,0,0,"","","","","",0,0,0
+,7,1,"Storage","","/storage",254,0,0,0,0,"","","","","",0,0,0
+,10,0,"Startseite","","/",1,1,0,1,1,"Startseite SEO","","","","",0,0,0
+,11,1,"Abschnitt","","/abschnitt",1,0,0,1,2,"","Beschreibung","","","",0,0,0
+"tx_testrecords_item"
+,"uid","pid","title","hidden","fe_group","sys_language_uid","l10n_parent","seo_title","description","og_title","twitter_title"
+,1,7,"Item",0,"",0,0,"Item SEO title","Item description","Item OG title","Item Twitter title"
+,2,7,"Artikel",0,"",1,1,"Artikel SEO","Artikel Beschreibung","",""
+,3,7,"Hidden item",1,"",0,0,"Hidden item SEO title","Hidden item description","",""
+,4,7,"Members item",0,"1",0,0,"Members item SEO title","Members item description","",""

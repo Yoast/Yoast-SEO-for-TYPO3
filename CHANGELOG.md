@@ -16,10 +16,17 @@ We will follow [Semantic Versioning](http://semver.org/).
   - Analysis results expose their marks; `<yoast-analysis-result>` accepts `marks-button-status`
   - TypeScript declarations of the JavaScript modules in `Resources/Private/TypeScript/`
 
+### Removed
+
+- TypoScript setting `config.yoast_seo.enabled`, it had no effect
+
 ### Fixed
 
 - Readability and SEO status icons are shown above the form in the context panel again, instead of at the bottom
   (TYPO3 14.3.6 and later)
+- Overview and crawler no longer reuse the page tree of an earlier requested root page in the same request
+- Record page titles and meta tags are no longer generated for records restricted to a frontend user group
+- `getNumberOfItems()` of overview data providers returns the correct count on all databases (was 0 on SQLite)
 
 ## [12.2.0] November 30, 2026
 

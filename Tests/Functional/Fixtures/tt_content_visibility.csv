@@ -1,0 +1,11 @@
+"pages"
+,"uid","pid","title","doktype"
+,1,0,"Home",1
+"tt_content"
+,"uid","pid","CType","header","sys_language_uid","l18n_parent","colPos","hidden","deleted","starttime","endtime","fe_group"
+,1,1,"text","Visible",0,0,0,0,0,0,0,""
+,2,1,"text","Hidden",0,0,0,1,0,0,0,""
+,3,1,"text","Deleted",0,0,0,0,1,0,0,""
+,4,1,"text","Scheduled",0,0,0,0,0,4102444800,0,""
+,5,1,"text","Expired",0,0,0,0,0,0,946684800,""
+,6,1,"text","Members only",0,0,0,0,0,0,0,"1"

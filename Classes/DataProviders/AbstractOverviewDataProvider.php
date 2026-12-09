@@ -68,15 +68,8 @@ abstract class AbstractOverviewDataProvider implements OverviewDataProviderInter
 
     public function getNumberOfItems(): int
     {
-        $pageCount = 0;
-        foreach (array_chunk($this->getPageIds(), $this->getMaxBindParameters() - 10) as $chunk) {
-            $query = $this->getResults($chunk);
-            if ($query === null) {
-                continue;
-            }
-            $pageCount += $query->rowCount();
-        }
-        return (int)$pageCount;
+        // Result::rowCount() is not reliable for SELECT statements (always 0 on SQLite)
+        return count($this->process());
     }
 
     /**
