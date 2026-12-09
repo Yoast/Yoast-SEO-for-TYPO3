@@ -14,6 +14,9 @@ import { getScoreFromResult, scoreToRating, } from "@yoast/yoast-seo-for-typo3/h
 import SnippetPreview from "@yoast/yoast-seo-for-typo3/snippet-preview.js";
 import StatusIcon from "@yoast/yoast-seo-for-typo3/status-icon.js";
 class YoastPlugin {
+    constructor() {
+        this.requestId = 0;
+    }
     initialize(configuration, getBody) {
         YoastConfiguration.setFromInitialization(configuration);
         this.initializeState();
@@ -30,7 +33,7 @@ class YoastPlugin {
     reload(configuration, getBody) {
         YoastConfiguration.setFromInitialization(configuration);
         // Clear the old record, so nothing analyses or shows it while the new one loads
-        store.setState({ content: undefined, analysis: undefined });
+        store.setState({ content: undefined, analysis: undefined, error: null });
         this.initializeState();
         this.previewRequest(configuration.requestData, getBody);
     }
@@ -45,9 +48,14 @@ class YoastPlugin {
         store.setState(initialState);
     }
     async previewRequest(requestData, getBody) {
+        const requestId = ++this.requestId;
+        // A reload() for another record started while this one was in flight
+        const isSuperseded = () => requestId !== this.requestId;
         FrontendRequest.request(requestData)
             .then(async (response) => {
             const data = await response.resolve();
+            if (isSuperseded())
+                return;
             if ("error" in data) {
                 store.setState({
                     error: data.error,
@@ -56,15 +64,21 @@ class YoastPlugin {
             }
             if (getBody)
                 data.body = await getBody();
+            if (isSuperseded())
+                return;
             store.setState({ content: data });
             if (!YoastConfiguration.isAnalysisEnabled()) {
                 return;
             }
             await analysis.refresh();
+            if (isSuperseded())
+                return;
             this.saveScores();
-            this.saveProminentWords();
+            this.saveProminentWords(isSuperseded);
         })
             .catch(() => {
+            if (isSuperseded())
+                return;
             store.setState({
                 error: {
                     reason: "Unknown",
@@ -88,12 +102,14 @@ class YoastPlugin {
             seoScore: scoreToRating(parseFloat(seoScore)),
         }, { headers: { "Content-Type": "application/json" } });
     }
-    saveProminentWords() {
+    saveProminentWords(isSuperseded) {
         if (!store.getState().content)
             return;
         analysis
             .runResearch("getProminentWordsForInternalLinking")
             .then((response) => {
+            if (isSuperseded())
+                return;
             saveProminentWords(YoastConfiguration.getUrl("prominentWords"), YoastConfiguration.getData("table"), YoastConfiguration.getData("uid"), YoastConfiguration.getData("languageId"), response.result);
         });
     }

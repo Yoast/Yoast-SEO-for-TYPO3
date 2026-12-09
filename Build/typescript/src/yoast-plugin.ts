@@ -30,6 +30,8 @@ import {
 } from "@yoast/yoast-seo-for-typo3/types/yoast"
 
 class YoastPlugin {
+  private requestId = 0
+
   public initialize(
     configuration: YoastConfig,
     getBody?: () => Promise<string>
@@ -55,7 +57,7 @@ class YoastPlugin {
   ): void {
     YoastConfiguration.setFromInitialization(configuration)
     // Clear the old record, so nothing analyses or shows it while the new one loads
-    store.setState({ content: undefined, analysis: undefined })
+    store.setState({ content: undefined, analysis: undefined, error: null })
     this.initializeState()
     this.previewRequest(configuration.requestData, getBody)
   }
@@ -75,9 +77,13 @@ class YoastPlugin {
     requestData: YoastRequestData,
     getBody?: () => Promise<string>
   ): Promise<void> {
+    const requestId = ++this.requestId
+    // A reload() for another record started while this one was in flight
+    const isSuperseded = () => requestId !== this.requestId
     FrontendRequest.request(requestData)
       .then(async (response: AjaxResponse) => {
         const data = await response.resolve<YoastContent | RequestError>()
+        if (isSuperseded()) return
         if ("error" in data) {
           store.setState({
             error: data.error,
@@ -85,15 +91,18 @@ class YoastPlugin {
           return
         }
         if (getBody) data.body = await getBody()
+        if (isSuperseded()) return
         store.setState({ content: data })
         if (!YoastConfiguration.isAnalysisEnabled()) {
           return
         }
         await analysis.refresh()
+        if (isSuperseded()) return
         this.saveScores()
-        this.saveProminentWords()
+        this.saveProminentWords(isSuperseded)
       })
       .catch(() => {
+        if (isSuperseded()) return
         store.setState({
           error: {
             reason: "Unknown",
@@ -122,13 +131,14 @@ class YoastPlugin {
     )
   }
 
-  private saveProminentWords(): void {
+  private saveProminentWords(isSuperseded: () => boolean): void {
     if (!store.getState().content) return
     analysis
       .runResearch<YoastLinkingSuggestions>(
         "getProminentWordsForInternalLinking"
       )
       .then((response) => {
+        if (isSuperseded()) return
         saveProminentWords(
           YoastConfiguration.getUrl("prominentWords") as string,
           YoastConfiguration.getData("table") as string,
