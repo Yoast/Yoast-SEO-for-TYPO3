@@ -65,6 +65,7 @@ customElements.define('yoast-status-icon', r2wc(StatusIcon, {
 customElements.define('yoast-analysis-result', r2wc(Analysis, {
     props: {
         analysis: "json",
+        marksButtonStatus: "string",
     }
 }))
 

@@ -9,6 +9,8 @@ export default class SnippetPreview {
         store.subscribe((state) => {
             if (typeof state.error !== "undefined" && state.error !== null) {
                 this.setAttributesToErrorState(state.error);
+                // So the same content renders again once the error is gone
+                this.contentState = null;
                 return;
             }
             if (!state.content ||
@@ -36,6 +38,8 @@ export default class SnippetPreview {
             title: state.content.title,
             description: state.content.metadata.description || "...",
             "favicon-src": state.content.favicon,
+            // The web component ignores a removed attribute, and "false" parses to a non-object
+            error: "false",
         });
         if (state.focusKeyphrase) {
             previewElement.setAttribute("words-to-highlight", JSON.stringify([state.focusKeyphrase.keyword]));

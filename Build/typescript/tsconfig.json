@@ -10,6 +10,8 @@
 		},
 		"typeRoots": ["node_modules/@types", "types"],
 		"outDir": "../../Resources/Public/JavaScript",
+		"declaration": true,
+		"declarationDir": "../../Resources/Private/TypeScript",
 		"esModuleInterop": true,
 		"forceConsistentCasingInFileNames": true,
 		"strict": true,

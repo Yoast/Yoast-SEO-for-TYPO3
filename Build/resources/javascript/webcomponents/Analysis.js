@@ -1,8 +1,19 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {ContentAnalysis as YoastContentAnalysis} from '@yoast/analysis-report';
 import LoadingSpinner from "./LoadingSpinner";
 
-const Analysis = ({analysis}) => {
+const MARKER_CHANGE_EVENT = 'yoast-marker-change';
+
+const Analysis = ({analysis, marksButtonStatus = 'hidden'}) => {
+    const [activeMarker, setActiveMarker] = useState('');
+
+    // Only one marker can be active across all analysis components
+    useEffect(() => {
+        const listener = (event) => setActiveMarker(event.detail.active ? event.detail.id : '');
+        document.addEventListener(MARKER_CHANGE_EVENT, listener);
+        return () => document.removeEventListener(MARKER_CHANGE_EVENT, listener);
+    }, []);
+
     if (!analysis) {
         return <LoadingSpinner/>
     }
@@ -14,7 +25,12 @@ const Analysis = ({analysis}) => {
         considerationsResults,
         problemsResults,
     } = analysis;
-    const marksButtonStatus = 'disabled';
+
+    const onMarkButtonClick = (id) => {
+        document.dispatchEvent(new CustomEvent(MARKER_CHANGE_EVENT, {
+            detail: {id, active: id !== activeMarker},
+        }));
+    };
 
     return <YoastContentAnalysis
         problemsResults={problemsResults}
@@ -23,6 +39,8 @@ const Analysis = ({analysis}) => {
         considerationsResults={considerationsResults}
         errorsResults={errorsResults}
         marksButtonStatus={marksButtonStatus}
+        activeMarker={activeMarker}
+        onMarkButtonClick={onMarkButtonClick}
     />
 }
 

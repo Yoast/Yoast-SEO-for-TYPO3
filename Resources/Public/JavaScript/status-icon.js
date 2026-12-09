@@ -22,7 +22,7 @@ export default class StatusIcon {
     }
     initializeTCAHeaderIcons() {
         const container = document.querySelector("h1") ??
-            document.querySelector(".contextual-record-edit-body");
+            document.querySelector(".contextual-record-edit-body > form");
         if (!container)
             return;
         let scoreBar = document.createElement("div");
@@ -34,7 +34,12 @@ export default class StatusIcon {
         resultTypes.forEach((resultType) => {
             scoreBar.append(this.getIconElement(resultType, "", "true", "yoast-seo-score-bar--analysis"));
         });
-        container.parentNode?.insertBefore(scoreBar, container.nextSibling);
+        if (container instanceof HTMLFormElement) {
+            container.before(scoreBar);
+        }
+        else {
+            container.after(scoreBar);
+        }
     }
     initializeAnalysisFieldIcons() {
         document

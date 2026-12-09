@@ -5,6 +5,22 @@ This changelog is according to [Keep a Changelog](http://keepachangelog.com).
 All notable changes to this project will be documented in this file.
 We will follow [Semantic Versioning](http://semver.org/).
 
+## UNRELEASED
+
+### Added
+
+- Extension points for external analysis integrations:
+  - `yoast-plugin.js`: optional `getBody` callback on `initialize()`, and `reload()` to switch records in place
+  - `SnippetPreviewService::getConfiguration()` and a `$javaScriptModule` argument on `buildSnippetPreview()`
+  - `PageDataService::getCurrentPage()` no longer requires a page module controller
+  - Analysis results expose their marks; `<yoast-analysis-result>` accepts `marks-button-status`
+  - TypeScript declarations of the JavaScript modules in `Resources/Private/TypeScript/`
+
+### Fixed
+
+- Readability and SEO status icons are shown above the form in the context panel again, instead of at the bottom
+  (TYPO3 14.3.6 and later)
+
 ## [12.2.0] November 30, 2026
 
 ### Changed
