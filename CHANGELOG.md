@@ -16,6 +16,10 @@ We will follow [Semantic Versioning](http://semver.org/).
   - Analysis results expose their marks; `<yoast-analysis-result>` accepts `marks-button-status`
   - TypeScript declarations of the JavaScript modules in `Resources/Private/TypeScript/`
 
+### Removed
+
+- TypoScript setting `config.yoast_seo.enabled`, it had no effect
+
 ### Fixed
 
 - Readability and SEO status icons are shown above the form in the context panel again, instead of at the bottom
