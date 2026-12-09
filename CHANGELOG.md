@@ -16,6 +16,11 @@ We will follow [Semantic Versioning](http://semver.org/).
   - Analysis results expose their marks; `<yoast-analysis-result>` accepts `marks-button-status`
   - TypeScript declarations of the JavaScript modules in `Resources/Private/TypeScript/`
 
+### Fixed
+
+- Readability and SEO status icons are shown above the form in the context panel again, instead of at the bottom
+  (TYPO3 14.3.6 and later)
+
 ## [12.2.0] November 30, 2026
 
 ### Changed

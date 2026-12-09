@@ -35,7 +35,7 @@ export default class StatusIcon {
   private initializeTCAHeaderIcons(): void {
     const container =
       document.querySelector("h1") ??
-      document.querySelector(".contextual-record-edit-body")
+      document.querySelector(".contextual-record-edit-body > form")
     if (!container) return
 
     let scoreBar = document.createElement("div")
@@ -57,7 +57,11 @@ export default class StatusIcon {
       )
     })
 
-    container.parentNode?.insertBefore(scoreBar, container.nextSibling)
+    if (container instanceof HTMLFormElement) {
+      container.before(scoreBar)
+    } else {
+      container.after(scoreBar)
+    }
   }
 
   private initializeAnalysisFieldIcons(): void {
