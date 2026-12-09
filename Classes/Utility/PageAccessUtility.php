@@ -22,7 +22,11 @@ use YoastSeoForTypo3\YoastSeo\Constants\TableNames;
 
 class PageAccessUtility
 {
-    /** @var int[] */
+    /**
+     * Not keyed by backend user: assumes one user per request.
+     *
+     * @var array<int, int[]>
+     */
     protected static array $cache = [];
 
     /**
@@ -30,16 +34,9 @@ class PageAccessUtility
      */
     public static function getPageIds(int $pid): array
     {
-        if (self::$cache !== []) {
-            return self::$cache;
-        }
-
-        $backendUser = self::getBackendUser();
-        $perms_clause = $backendUser->getPagePermsClause(Permission::PAGE_SHOW);
-
-        return self::$cache = GeneralUtility::intExplode(
+        return self::$cache[$pid] ??= GeneralUtility::intExplode(
             ',',
-            self::getTreeList($pid, 999, 0, $perms_clause)
+            self::getTreeList($pid, 999, 0, self::getBackendUser()->getPagePermsClause(Permission::PAGE_SHOW))
         );
     }
 
