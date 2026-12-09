@@ -11,11 +11,14 @@ declare(strict_types=1);
 
 namespace YoastSeoForTypo3\YoastSeo\Record;
 
+use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Database\Query\Restriction\FrontendRestrictionContainer;
 use TYPO3\CMS\Core\Domain\Repository\PageRepository;
 use TYPO3\CMS\Core\SingletonInterface;
 use TYPO3\CMS\Core\Utility\ArrayUtility;
 use TYPO3\CMS\Core\Utility\Exception\MissingArrayPathException;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 class RecordService implements SingletonInterface
 {
@@ -42,7 +45,7 @@ class RecordService implements SingletonInterface
         $this->activeRecord = $this->findRecord($records);
         if ($this->activeRecord instanceof Record) {
             $recordData = $this->getRecordData($this->activeRecord);
-            $this->activeRecord->setRecordData($recordData);
+            $this->activeRecord = $recordData === [] ? null : $this->activeRecord->setRecordData($recordData);
         }
 
         $this->recordsChecked = true;
@@ -83,11 +86,24 @@ class RecordService implements SingletonInterface
      */
     protected function getRecordData(Record $record): array
     {
-        $recordRow = $this->connectionPool
-            ->getConnectionForTable($record->getTableName())
-            ->select(['*'], $record->getTableName(), ['uid' => $record->getRecordUid()])
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable($record->getTableName());
+        $queryBuilder->setRestrictions(GeneralUtility::makeInstance(FrontendRestrictionContainer::class));
+        $recordRow = $queryBuilder
+            ->select('*')
+            ->from($record->getTableName())
+            ->where(
+                $queryBuilder->expr()->eq(
+                    'uid',
+                    $queryBuilder->createNamedParameter($record->getRecordUid(), Connection::PARAM_INT)
+                )
+            )
+            ->executeQuery()
             ->fetchAssociative();
 
-        return (array)$this->pageRepository->getLanguageOverlay($record->getTableName(), (array)$recordRow);
+        if ($recordRow === false) {
+            return [];
+        }
+
+        return (array)$this->pageRepository->getLanguageOverlay($record->getTableName(), $recordRow);
     }
 }

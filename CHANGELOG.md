@@ -21,6 +21,8 @@ We will follow [Semantic Versioning](http://semver.org/).
 - Readability and SEO status icons are shown above the form in the context panel again, instead of at the bottom
   (TYPO3 14.3.6 and later)
 - Overview and crawler no longer reuse the page tree of an earlier requested root page in the same request
+- Record page titles and meta tags are only generated for records that are visible in the frontend (not hidden,
+  deleted, outside their start/end time or restricted to a frontend user group)
 
 ## [12.2.0] November 30, 2026
 
