@@ -1,0 +1,10 @@
+"sys_workspace"
+,"uid","pid","title"
+,1,0,"Draft"
+"tx_yoastseo_related_focuskeyword"
+,"uid","pid","keyword","synonyms","uid_foreign","tablenames","t3ver_wsid","t3ver_oid","t3ver_state"
+,1,1,"live keyword","",1,"pages",0,0,0
+,2,1,"removed keyword","",1,"pages",0,0,0
+,3,1,"draft keyword","",1,"pages",1,1,0
+,4,1,"removed keyword","",1,"pages",1,2,2
+,5,1,"new keyword","",1,"pages",1,0,1

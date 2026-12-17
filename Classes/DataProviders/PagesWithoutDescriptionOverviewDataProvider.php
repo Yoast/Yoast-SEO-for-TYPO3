@@ -12,8 +12,6 @@ declare(strict_types=1);
 namespace YoastSeoForTypo3\YoastSeo\DataProviders;
 
 use Doctrine\DBAL\Result;
-use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 use YoastSeoForTypo3\YoastSeo\Constants\TableNames;
 use YoastSeoForTypo3\YoastSeo\Utility\YoastUtility;
 
@@ -41,7 +39,7 @@ class PagesWithoutDescriptionOverviewDataProvider extends AbstractOverviewDataPr
 
     public function getResults(array $pageIds = []): ?Result
     {
-        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable(TableNames::PAGES);
+        $queryBuilder = $this->createQueryBuilder();
 
         $constraints = [
             $queryBuilder->expr()->or(
@@ -54,15 +52,20 @@ class PagesWithoutDescriptionOverviewDataProvider extends AbstractOverviewDataPr
         ];
 
         if (count($pageIds) > 0) {
-            $constraints[] = $queryBuilder->expr()->in(
-                $this->dataProviderRequest->getLanguage() > 0 ? $GLOBALS['TCA'][TableNames::PAGES]['ctrl']['transOrigPointerField'] : 'uid',
-                $pageIds
-            );
+            $constraints[] = $this->createPageIdsConstraint($queryBuilder, $pageIds);
         }
 
         return $queryBuilder->select(...self::PAGES_FIELDS)
+            ->addSelect('description', 'tx_yoastseo_hide_snippet_preview')
             ->from(TableNames::PAGES)
             ->where(...$constraints)
             ->executeQuery();
+    }
+
+    protected function shouldInclude(array $page): bool
+    {
+        return (string)$page['description'] === ''
+            && in_array((int)$page['doktype'], YoastUtility::getAllowedDoktypes(), true)
+            && (int)$page['tx_yoastseo_hide_snippet_preview'] === 0;
     }
 }

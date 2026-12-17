@@ -17,6 +17,7 @@ use TYPO3\CMS\Core\Type\Bitmask\Permission;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use YoastSeoForTypo3\YoastSeo\Constants\TableNames;
 use YoastSeoForTypo3\YoastSeo\Traits\BackendUserTrait;
+use YoastSeoForTypo3\YoastSeo\Utility\WorkspaceUtility;
 
 class OrphanedContentDataProvider implements PageProviderInterface
 {
@@ -39,6 +40,7 @@ class OrphanedContentDataProvider implements PageProviderInterface
 
         $constraints = [
             $qb->expr()->eq('ref_table', $qb->createNamedParameter(TableNames::PAGES)),
+            $qb->expr()->in('workspace', [0, WorkspaceUtility::getCurrentWorkspaceId()]),
             $qb->expr()->notIn(
                 'field',
                 $qb->createNamedParameter([
@@ -73,6 +75,7 @@ class OrphanedContentDataProvider implements PageProviderInterface
         }
 
         $qb = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable(TableNames::PAGES);
+        $qb->getRestrictions()->add(WorkspaceUtility::createRestriction());
         while ($counter < $this->limit) {
             $row = $qb->select('p.*')
                 ->from(TableNames::PAGES, 'p')
@@ -90,7 +93,8 @@ class OrphanedContentDataProvider implements PageProviderInterface
 
             $iterator++;
 
-            if (!$this->getBackendUser()->doesUserHaveAccess($row, Permission::PAGE_SHOW)) {
+            $row = WorkspaceUtility::overlayRecord(TableNames::PAGES, $row);
+            if ($row === null || !$this->getBackendUser()->doesUserHaveAccess($row, Permission::PAGE_SHOW)) {
                 continue;
             }
 

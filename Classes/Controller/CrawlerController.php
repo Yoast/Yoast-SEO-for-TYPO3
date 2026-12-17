@@ -19,6 +19,7 @@ use TYPO3\CMS\Core\Site\SiteFinder;
 use YoastSeoForTypo3\YoastSeo\Service\Crawler\CrawlerJavascriptConfigService;
 use YoastSeoForTypo3\YoastSeo\Service\Crawler\CrawlerService;
 use YoastSeoForTypo3\YoastSeo\Service\Javascript\JsonTranslationsService;
+use YoastSeoForTypo3\YoastSeo\Utility\WorkspaceUtility;
 
 class CrawlerController extends AbstractBackendController
 {
@@ -42,7 +43,11 @@ class CrawlerController extends AbstractBackendController
             )
         );
         $this->jsonTranslationsService->addTranslations();
-        return $this->returnResponse('Crawler/Index', ['sites' => $this->siteFinder->getAllSites()]);
+        $isWorkspace = WorkspaceUtility::getCurrentWorkspaceId() !== 0;
+        return $this->returnResponse('Crawler/Index', [
+            'sites' => $isWorkspace ? [] : $this->siteFinder->getAllSites(),
+            'isWorkspace' => $isWorkspace,
+        ]);
     }
 
     public function resetProgressAction(int $site, int $language): ?ResponseInterface

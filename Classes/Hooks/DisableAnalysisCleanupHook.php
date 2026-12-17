@@ -15,6 +15,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use YoastSeoForTypo3\YoastSeo\Constants\TableNames;
+use YoastSeoForTypo3\YoastSeo\Utility\WorkspaceUtility;
 
 #[Autoconfigure(public: true)]
 class DisableAnalysisCleanupHook
@@ -49,7 +50,27 @@ class DisableAnalysisCleanupHook
         $fieldArray['tx_yoastseo_score_seo'] = '';
         $fieldArray['tx_yoastseo_cornerstone'] = 0;
 
-        $this->deleteProminentWords((int)$id);
+        // In a workspace the change is only staged, so the words go when it is published
+        if ($dataHandler->BE_USER->workspace === 0) {
+            $this->deleteProminentWords((int)$id);
+        }
+    }
+
+    public function processCmdmap_preProcess(
+        string $command,
+        string $table,
+        string|int $id,
+        mixed $value,
+        DataHandler $dataHandler,
+    ): void {
+        if ($table !== TableNames::PAGES) {
+            return;
+        }
+
+        $version = WorkspaceUtility::getVersionToPublish($command, $table, $value);
+        if ((int)($version['tx_yoastseo_disable_analysis'] ?? 0) === 1) {
+            $this->deleteProminentWords((int)$id);
+        }
     }
 
     /**

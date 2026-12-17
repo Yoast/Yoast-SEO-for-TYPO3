@@ -16,6 +16,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Error\Http\BadRequestException;
 use TYPO3\CMS\Core\Http\JsonResponse;
 use YoastSeoForTypo3\YoastSeo\Service\Crawler\CrawlerService;
+use YoastSeoForTypo3\YoastSeo\Utility\WorkspaceUtility;
 
 class CrawlerHandler extends AbstractAjaxHandler
 {
@@ -25,6 +26,10 @@ class CrawlerHandler extends AbstractAjaxHandler
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
+        // Crawled analysis results are stored live, which a workspace must never change
+        if (WorkspaceUtility::getCurrentWorkspaceId() !== 0) {
+            return new JsonResponse(['error' => 'The crawler only runs in the LIVE workspace']);
+        }
         if ($request->getAttribute('handlerRequest') === 'determine') {
             return $this->determinePages($request);
         }

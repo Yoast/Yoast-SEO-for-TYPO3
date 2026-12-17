@@ -23,6 +23,11 @@ use YoastSeoForTypo3\YoastSeo\Tests\Functional\AbstractFunctionalTestCase;
 #[CoversClass(DisableAnalysisCleanupHook::class)]
 class DisableAnalysisCleanupHookTest extends AbstractFunctionalTestCase
 {
+    protected array $coreExtensionsToLoad = [
+        'seo',
+        'workspaces',
+    ];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -30,6 +35,7 @@ class DisableAnalysisCleanupHookTest extends AbstractFunctionalTestCase
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/be_users.csv');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/pages_with_seo.csv');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/prominent_words_translated.csv');
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/sys_workspace.csv');
         $this->setUpBackendUser(1);
         $this->setUpBackendRequest();
     }
@@ -48,6 +54,20 @@ class DisableAnalysisCleanupHookTest extends AbstractFunctionalTestCase
         $this->disableAnalysis(2);
 
         self::assertSame([0], $this->getRemainingLanguageIds());
+    }
+
+    #[Test]
+    public function testDisablingInWorkspaceKeepsWordsUntilPublished(): void
+    {
+        $this->switchToWorkspace(1);
+
+        $this->disableAnalysis(1);
+
+        self::assertSame([0, 1], $this->getRemainingLanguageIds());
+
+        $this->publishWorkspaceVersion(TableNames::PAGES, 1);
+
+        self::assertSame([1], $this->getRemainingLanguageIds());
     }
 
     protected function disableAnalysis(int $pageId): void
@@ -71,6 +91,7 @@ class DisableAnalysisCleanupHookTest extends AbstractFunctionalTestCase
             ->select('sys_language_uid')
             ->from(TableNames::PROMINENT_WORD)
             ->groupBy('sys_language_uid')
+            ->orderBy('sys_language_uid')
             ->executeQuery()
             ->fetchFirstColumn();
 

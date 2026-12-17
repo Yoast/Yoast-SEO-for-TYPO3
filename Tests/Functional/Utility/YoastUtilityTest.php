@@ -20,6 +20,11 @@ use YoastSeoForTypo3\YoastSeo\Utility\YoastUtility;
 #[CoversClass(YoastUtility::class)]
 class YoastUtilityTest extends AbstractFunctionalTestCase
 {
+    protected array $coreExtensionsToLoad = [
+        'seo',
+        'workspaces',
+    ];
+
     protected const DEFAULT_DOKTYPES = [1, 6];
     protected const EXTCONF_DOKTYPES = [2, 3];
 
@@ -90,5 +95,33 @@ class YoastUtilityTest extends AbstractFunctionalTestCase
                 array_merge(self::DEFAULT_DOKTYPES, self::EXTCONF_DOKTYPES, [10]),
             ],
         ];
+    }
+
+    #[Test]
+    public function relatedKeyphrasesIgnoreWorkspaceVersionsInLive(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/related_keyphrases_workspace.csv');
+
+        self::assertSame(['rk1' => 'live keyword', 'rk2' => 'removed keyword'], $this->getRelatedKeywords());
+    }
+
+    #[Test]
+    public function relatedKeyphrasesShowWorkspaceState(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/related_keyphrases_workspace.csv');
+        $this->switchToWorkspace(1);
+
+        self::assertSame(['rk1' => 'draft keyword', 'rk5' => 'new keyword'], $this->getRelatedKeywords());
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function getRelatedKeywords(): array
+    {
+        return array_map(
+            static fn(array $keyphrase): string => $keyphrase['keyword'],
+            YoastUtility::getRelatedKeyphrases('pages', 1)
+        );
     }
 }

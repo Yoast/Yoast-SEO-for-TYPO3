@@ -104,6 +104,12 @@ class RecordService implements SingletonInterface
             return [];
         }
 
+        // Unset when the record is deleted in the workspace, which the v13 docblock does not declare
+        $this->pageRepository->versionOL($record->getTableName(), $recordRow);
+        if (!$recordRow) {
+            return [];
+        }
+
         return (array)$this->pageRepository->getLanguageOverlay($record->getTableName(), $recordRow);
     }
 }

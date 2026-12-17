@@ -13,10 +13,13 @@ namespace YoastSeoForTypo3\YoastSeo\DataProviders;
 
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Platform\PlatformInformation;
+use TYPO3\CMS\Core\Database\Query\Expression\CompositeExpression;
+use TYPO3\CMS\Core\Database\Query\QueryBuilder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use YoastSeoForTypo3\YoastSeo\Constants\TableNames;
 use YoastSeoForTypo3\YoastSeo\Service\Overview\Dto\DataProviderRequest;
 use YoastSeoForTypo3\YoastSeo\Utility\PageAccessUtility;
+use YoastSeoForTypo3\YoastSeo\Utility\WorkspaceUtility;
 
 abstract class AbstractOverviewDataProvider implements OverviewDataProviderInterface
 {
@@ -27,6 +30,7 @@ abstract class AbstractOverviewDataProvider implements OverviewDataProviderInter
         'starttime',
         'endtime',
         'fe_group',
+        't3ver_oid',
         't3ver_state',
         'nav_hide',
         'is_siteroot',
@@ -63,7 +67,49 @@ abstract class AbstractOverviewDataProvider implements OverviewDataProviderInter
             }
         }
 
-        return $pages;
+        return array_values(array_filter(
+            WorkspaceUtility::overlayRows(TableNames::PAGES, $pages),
+            $this->shouldInclude(...)
+        ));
+    }
+
+    /**
+     * Re-checks constraints on versioned fields, as a workspace version may differ from the row the query matched.
+     *
+     * @param array<string, mixed> $page
+     */
+    protected function shouldInclude(array $page): bool
+    {
+        return true;
+    }
+
+    /**
+     * Matches live pages and all their versions in the current workspace, resolved by process().
+     */
+    protected function createQueryBuilder(): QueryBuilder
+    {
+        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable(TableNames::PAGES);
+        $queryBuilder->getRestrictions()->add(WorkspaceUtility::createRestriction(true));
+        return $queryBuilder;
+    }
+
+    /**
+     * @param int[] $pageIds
+     */
+    protected function createPageIdsConstraint(QueryBuilder $queryBuilder, array $pageIds): CompositeExpression|string
+    {
+        if ($this->dataProviderRequest->getLanguage() > 0) {
+            return $queryBuilder->expr()->in($GLOBALS['TCA'][TableNames::PAGES]['ctrl']['transOrigPointerField'], $pageIds);
+        }
+
+        $versionedPageIds = array_filter($pageIds);
+        if (WorkspaceUtility::getCurrentWorkspaceId() === 0 || $versionedPageIds === []) {
+            return $queryBuilder->expr()->in('uid', $pageIds);
+        }
+        return $queryBuilder->expr()->or(
+            $queryBuilder->expr()->in('uid', $pageIds),
+            $queryBuilder->expr()->in('t3ver_oid', $versionedPageIds)
+        );
     }
 
     public function getNumberOfItems(): int

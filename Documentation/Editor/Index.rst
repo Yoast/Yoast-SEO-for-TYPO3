@@ -20,3 +20,4 @@ Find out all about how to use Yoast SEO as an editor!
    Overview/Index
    LinkingSuggestions/Index
    Robots/Index
+   Workspaces/Index

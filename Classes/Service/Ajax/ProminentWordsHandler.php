@@ -18,6 +18,7 @@ use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 use TYPO3\CMS\Core\Http\JsonResponse;
 use YoastSeoForTypo3\YoastSeo\Constants\TableNames;
 use YoastSeoForTypo3\YoastSeo\Service\ProminentWordsService;
+use YoastSeoForTypo3\YoastSeo\Utility\WorkspaceUtility;
 
 class ProminentWordsHandler extends AbstractAjaxHandler
 {
@@ -28,6 +29,11 @@ class ProminentWordsHandler extends AbstractAjaxHandler
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
+        // Prominent words are not versioned, so a workspace keeps using the live ones
+        if (WorkspaceUtility::getCurrentWorkspaceId() !== 0) {
+            return new JsonResponse(['OK']);
+        }
+
         $data = $this->getJsonData($request);
 
         if (isset($data['words'], $data['uid'])) {
@@ -55,7 +61,9 @@ class ProminentWordsHandler extends AbstractAjaxHandler
         }
 
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable(TableNames::PAGES);
-        $queryBuilder->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        $queryBuilder->getRestrictions()->removeAll()
+            ->add(new DeletedRestriction())
+            ->add(WorkspaceUtility::createRestriction());
         $queryBuilder->select('tx_yoastseo_disable_analysis')->from(TableNames::PAGES);
 
         if ($languageId > 0) {

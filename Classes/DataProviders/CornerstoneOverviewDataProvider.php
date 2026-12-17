@@ -12,8 +12,6 @@ declare(strict_types=1);
 namespace YoastSeoForTypo3\YoastSeo\DataProviders;
 
 use Doctrine\DBAL\Result;
-use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 use YoastSeoForTypo3\YoastSeo\Constants\TableNames;
 
 class CornerstoneOverviewDataProvider extends AbstractOverviewDataProvider
@@ -43,7 +41,7 @@ class CornerstoneOverviewDataProvider extends AbstractOverviewDataProvider
      */
     public function getResults(array $pageIds = []): ?Result
     {
-        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable(TableNames::PAGES);
+        $queryBuilder = $this->createQueryBuilder();
 
         $constraints = [
             $queryBuilder->expr()->eq('sys_language_uid', $this->dataProviderRequest->getLanguage()),
@@ -51,15 +49,17 @@ class CornerstoneOverviewDataProvider extends AbstractOverviewDataProvider
         ];
 
         if (count($pageIds) > 0) {
-            $constraints[] = $queryBuilder->expr()->in(
-                $this->dataProviderRequest->getLanguage() > 0 ? $GLOBALS['TCA'][TableNames::PAGES]['ctrl']['transOrigPointerField'] : 'uid',
-                $pageIds
-            );
+            $constraints[] = $this->createPageIdsConstraint($queryBuilder, $pageIds);
         }
 
         return $queryBuilder->select('*')
             ->from(TableNames::PAGES)
             ->where(...$constraints)
             ->executeQuery();
+    }
+
+    protected function shouldInclude(array $page): bool
+    {
+        return (int)$page['tx_yoastseo_cornerstone'] === 1;
     }
 }

@@ -14,22 +14,27 @@ namespace YoastSeoForTypo3\YoastSeo\EventListener;
 use MaxServ\FrontendRequest\Event\ModifyRequestEvent;
 use Psr\Http\Message\RequestInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
-use YoastSeoForTypo3\YoastSeo\Service\Hmac\HmacGeneratorServiceInterface;
+use YoastSeoForTypo3\YoastSeo\Service\YoastRequestService;
+use YoastSeoForTypo3\YoastSeo\Utility\WorkspaceUtility;
 
 #[Autoconfigure(public: true)]
 class FrontendRequestListener
 {
     public function __construct(
-        protected HmacGeneratorServiceInterface $hmacService
+        protected YoastRequestService $yoastRequestService
     ) {}
 
     public function __invoke(ModifyRequestEvent $event): void
     {
+        $workspaceId = WorkspaceUtility::getCurrentWorkspaceId();
         $request = $this->addBasicAuthenticationHeader($event->getRequest());
         $event->setRequest(
-            $request->withHeader('X-Yoast-Page-Request', $this->hmacService->generate(
-                $event->getContext()->getUrl()
-            ))
+            $request
+                ->withHeader('X-Yoast-Page-Request', $this->yoastRequestService->generateSignature(
+                    $event->getContext()->getUrl(),
+                    $workspaceId
+                ))
+                ->withHeader('X-Yoast-Workspace', (string)$workspaceId)
         );
     }
 

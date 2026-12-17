@@ -213,6 +213,13 @@ class BodyParserTest extends UnitTestCase
     }
 
     #[Test]
+    public function parseStripsWorkspacePreviewInfo(): void
+    {
+        $html = '<html><body><p>content</p><div id="typo3-preview-info" style="position: fixed">Preview of workspace "Draft"</div></body></html>';
+        self::assertSame('<p>content</p>', $this->subject->parse($html, $this->context));
+    }
+
+    #[Test]
     public function parseTrimsResultingOutput(): void
     {
         $html = "<html><body>   \n  <p>content</p>   \n   </body></html>";

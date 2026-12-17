@@ -15,6 +15,7 @@ use TYPO3\CMS\Backend\Controller\PageLayoutController;
 use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use YoastSeoForTypo3\YoastSeo\Constants\TableNames;
+use YoastSeoForTypo3\YoastSeo\Utility\WorkspaceUtility;
 
 class PageDataService
 {
@@ -38,7 +39,7 @@ class PageDataService
         $overlayRecords = $this->getOverlayRecords($pageId, $languageId);
 
         if (is_array($overlayRecords[0] ?? false)) {
-            return $overlayRecords[0];
+            return WorkspaceUtility::overlayRecord(TableNames::PAGES, $overlayRecords[0]);
         }
 
         return null;
@@ -49,10 +50,8 @@ class PageDataService
      */
     protected function getPageRecord(int $pageId): array
     {
-        return BackendUtility::getRecord(
-            TableNames::PAGES,
-            $pageId
-        ) ?? [];
+        $page = BackendUtility::getRecord(TableNames::PAGES, $pageId);
+        return $page === null ? [] : (WorkspaceUtility::overlayRecord(TableNames::PAGES, $page) ?? []);
     }
 
     /**

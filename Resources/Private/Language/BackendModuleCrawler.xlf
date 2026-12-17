@@ -32,6 +32,9 @@
                     ]]>
                 </source>
             </trans-unit>
+            <trans-unit id="workspace">
+                <source>The crawler only runs in the LIVE workspace. Switch to LIVE to analyse your pages.</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

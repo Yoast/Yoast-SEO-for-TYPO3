@@ -5,6 +5,31 @@ This changelog is according to [Keep a Changelog](http://keepachangelog.com).
 All notable changes to this project will be documented in this file.
 We will follow [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- TYPO3 Workspaces support, nothing done in a workspace changes live data:
+  - The analysis renders the editor's workspace instead of live
+  - Scores are stored on the workspace version of a record, and go live when it is published. Without a version
+    they are not stored
+  - Prominent words are not stored in a workspace, linking suggestions there use the live ones
+  - Prominent words of a page are removed when its deletion or disabled analysis is published, not when it is
+    staged
+  - Overviews, dashboard widget, page header, snippet preview, related keyphrases and linking suggestions show the
+    workspace state
+  - Record meta tags use the workspace version in workspace previews
+  - The crawler only runs in the LIVE workspace
+
+### Fixed
+
+- Workspace versions no longer show up as duplicates in live overviews, related keyphrases and linking suggestions
+
+### Upgrade
+
+- Sites that used workspaces before: run the crawler once in LIVE. Earlier versions stored scores and prominent
+  words of workspace content in live
+
 ## [12.3.0] December 9, 2026
 
 ### Added

@@ -1,6 +1,6 @@
 "be_groups"
-,"uid","pid","title","tables_select","tables_modify","db_mountpoints"
-,1,0,"Editors","pages","pages","1"
+,"uid","pid","title","tables_select","tables_modify","db_mountpoints","pagetypes_select"
+,1,0,"Editors","pages","pages","1","1"
 "be_users"
 ,"uid","pid","username","password","admin","usergroup","workspace_perms"
 # The password is "password"

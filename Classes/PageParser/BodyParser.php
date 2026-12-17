@@ -18,6 +18,8 @@ class BodyParser extends \MaxServ\FrontendRequest\PageParser\Parser\BodyParser
     protected const INDEXABLE_PATTERN = '/<!--\s*TYPO3SEARCH_(begin|end)\s*-->/i';
     protected const ALLOWED_TAGS = '<h1><h2><h3><h4><h5><h6><p><a><img>';
     protected const STRIP_WITH_CONTENT_TAGS = '<script><noscript>';
+    /** Notice EXT:workspaces appends to a workspace rendering */
+    protected const WORKSPACE_PREVIEW_INFO_PATTERN = '@<div id="typo3-preview-info"[^>]*>.*?</div>@is';
 
     public function parse(string $html, RequestContext $context): string
     {
@@ -33,6 +35,7 @@ class BodyParser extends \MaxServ\FrontendRequest\PageParser\Parser\BodyParser
 
     protected function prepareBody(string $body): string
     {
+        $body = (string)preg_replace(self::WORKSPACE_PREVIEW_INFO_PATTERN, '', $body);
         $body = $this->stripTagsContent($body, self::STRIP_WITH_CONTENT_TAGS);
         $body = (string)preg_replace('/\s+/', ' ', $body);
         $body = strip_tags($body, self::ALLOWED_TAGS);

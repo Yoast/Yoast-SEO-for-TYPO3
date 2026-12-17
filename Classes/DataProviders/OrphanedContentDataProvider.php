@@ -16,6 +16,7 @@ use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use YoastSeoForTypo3\YoastSeo\Constants\TableNames;
+use YoastSeoForTypo3\YoastSeo\Utility\WorkspaceUtility;
 use YoastSeoForTypo3\YoastSeo\Utility\YoastUtility;
 
 class OrphanedContentDataProvider extends AbstractOverviewDataProvider
@@ -43,6 +44,9 @@ class OrphanedContentDataProvider extends AbstractOverviewDataProvider
     /** @var int[] */
     protected array $referencedPages = [];
 
+    /** @var array<int, int> */
+    protected array $referencedPageLookup = [];
+
     /**
      * @param int[] $pageIds
      */
@@ -50,9 +54,10 @@ class OrphanedContentDataProvider extends AbstractOverviewDataProvider
     {
         if ($this->referencedPages === []) {
             $this->referencedPages = $this->getReferencedPages();
+            $this->referencedPageLookup = array_flip(array_map('intval', $this->referencedPages));
         }
 
-        $qb = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable(TableNames::PAGES);
+        $qb = $this->createQueryBuilder();
 
         $constraints = [
             $qb->expr()->in('doktype', YoastUtility::getAllowedDoktypes()),
@@ -62,10 +67,7 @@ class OrphanedContentDataProvider extends AbstractOverviewDataProvider
             $constraints[] = $qb->expr()->notIn('uid', $this->referencedPages);
         }
         if (count($pageIds) > 0) {
-            $constraints[] = $qb->expr()->in(
-                $this->dataProviderRequest->getLanguage() > 0 ? $GLOBALS['TCA'][TableNames::PAGES]['ctrl']['transOrigPointerField'] : 'uid',
-                $pageIds
-            );
+            $constraints[] = $this->createPageIdsConstraint($qb, $pageIds);
         }
 
         return $qb->select('*')
@@ -83,6 +85,7 @@ class OrphanedContentDataProvider extends AbstractOverviewDataProvider
 
         $constraints = [
             $qb->expr()->eq('ref_table', $qb->createNamedParameter(TableNames::PAGES)),
+            $qb->expr()->in('workspace', [0, WorkspaceUtility::getCurrentWorkspaceId()]),
             $qb->expr()->notIn(
                 'field',
                 $qb->createNamedParameter([
@@ -100,5 +103,11 @@ class OrphanedContentDataProvider extends AbstractOverviewDataProvider
             ->fetchAllAssociative();
 
         return array_column($references, 'ref_uid');
+    }
+
+    protected function shouldInclude(array $page): bool
+    {
+        return in_array((int)$page['doktype'], YoastUtility::getAllowedDoktypes(), true)
+            && !isset($this->referencedPageLookup[(int)$page['uid']]);
     }
 }

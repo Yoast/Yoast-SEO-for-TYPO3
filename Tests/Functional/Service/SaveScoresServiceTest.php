@@ -20,6 +20,11 @@ use YoastSeoForTypo3\YoastSeo\Tests\Functional\AbstractFunctionalTestCase;
 #[CoversClass(SaveScoresService::class)]
 class SaveScoresServiceTest extends AbstractFunctionalTestCase
 {
+    protected array $coreExtensionsToLoad = [
+        'seo',
+        'workspaces',
+    ];
+
     protected SaveScoresService $subject;
 
     protected function setUp(): void
@@ -96,6 +101,54 @@ class SaveScoresServiceTest extends AbstractFunctionalTestCase
         $row = $this->getPageById(1);
         self::assertSame('', $row['tx_yoastseo_score_readability']);
         self::assertSame('', $row['tx_yoastseo_score_seo']);
+    }
+
+    #[Test]
+    public function testSaveInWorkspaceUpdatesVersionOnly(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/sys_workspace.csv');
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/pages_with_seo_workspace.csv');
+        $this->switchToWorkspace(1);
+
+        $this->saveScores(1, 0);
+
+        self::assertSame('', $this->getPageById(1)['tx_yoastseo_score_seo']);
+        self::assertSame('8', $this->getPageById(3)['tx_yoastseo_score_seo']);
+    }
+
+    #[Test]
+    public function testSaveInWorkspaceUpdatesRecordCreatedInWorkspace(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/sys_workspace.csv');
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/pages_with_seo_workspace.csv');
+        $this->switchToWorkspace(1);
+
+        $this->saveScores(4, 0);
+
+        self::assertSame('8', $this->getPageById(4)['tx_yoastseo_score_seo']);
+    }
+
+    #[Test]
+    public function testSaveInWorkspaceDiscardsScoresOfUnchangedLiveRecord(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/sys_workspace.csv');
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/pages_with_seo_workspace.csv');
+        $this->switchToWorkspace(1);
+
+        $this->saveScores(1, 1);
+
+        self::assertSame('', $this->getPageById(2)['tx_yoastseo_score_seo']);
+    }
+
+    protected function saveScores(int $uid, int $languageId): void
+    {
+        $this->subject->save([
+            'table' => 'pages',
+            'uid' => (string)$uid,
+            'languageId' => (string)$languageId,
+            'readabilityScore' => '7',
+            'seoScore' => '8',
+        ]);
     }
 
     /**

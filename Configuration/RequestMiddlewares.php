@@ -18,6 +18,8 @@ return [
             ],
             'after' => [
                 'typo3/cms-frontend/eid',
+                // Its workspace detection must not override the workspace set for the analysis
+                'typo3/cms-workspaces/preview',
             ],
         ],
     ],

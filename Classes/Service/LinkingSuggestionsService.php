@@ -19,6 +19,7 @@ use TYPO3\CMS\Core\Domain\Repository\PageRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use YoastSeoForTypo3\YoastSeo\Constants\TableNames;
 use YoastSeoForTypo3\YoastSeo\Traits\LanguageServiceTrait;
+use YoastSeoForTypo3\YoastSeo\Utility\WorkspaceUtility;
 
 class LinkingSuggestionsService
 {
@@ -376,6 +377,9 @@ class LinkingSuggestionsService
             }
 
             $data = BackendUtility::getRecord($table, $uid);
+            if ($data !== null) {
+                $data = WorkspaceUtility::overlayRecord($table, $data);
+            }
             if ($data === null) {
                 continue;
             }

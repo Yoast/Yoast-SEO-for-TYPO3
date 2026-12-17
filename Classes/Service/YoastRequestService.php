@@ -20,14 +20,33 @@ class YoastRequestService
         protected HmacGeneratorServiceInterface $hmacService
     ) {}
 
+    public function generateSignature(string $url, int $workspaceId): string
+    {
+        return $this->hmacService->generate($url . '|' . $workspaceId);
+    }
+
     /**
      * @param array<string, mixed> $serverParams
      */
     public function isValidRequest(array $serverParams): bool
     {
-        return isset($serverParams['HTTP_X_YOAST_PAGE_REQUEST'])
-            && $serverParams['HTTP_X_YOAST_PAGE_REQUEST'] === $this->hmacService->generate(
-                GeneralUtility::getIndpEnv('TYPO3_REQUEST_URL')
+        return is_string($serverParams['HTTP_X_YOAST_PAGE_REQUEST'] ?? null)
+            && hash_equals(
+                $this->generateSignature(
+                    GeneralUtility::getIndpEnv('TYPO3_REQUEST_URL'),
+                    $this->getWorkspaceId($serverParams)
+                ),
+                $serverParams['HTTP_X_YOAST_PAGE_REQUEST']
             );
+    }
+
+    /**
+     * Only trustworthy after isValidRequest(), as the workspace id is part of the signature.
+     *
+     * @param array<string, mixed> $serverParams
+     */
+    public function getWorkspaceId(array $serverParams): int
+    {
+        return (int)($serverParams['HTTP_X_YOAST_WORKSPACE'] ?? 0);
     }
 }

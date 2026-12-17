@@ -54,6 +54,7 @@ class YoastUtility
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable(
             TableNames::RELATED_FOCUSKEYWORD
         );
+        $queryBuilder->getRestrictions()->add(WorkspaceUtility::createRestriction(true));
         $relatedKeyphrases = $queryBuilder->select('*')
             ->from(TableNames::RELATED_FOCUSKEYWORD)
             ->where(
@@ -64,7 +65,7 @@ class YoastUtility
             ->fetchAllAssociative();
 
         $result = [];
-        foreach ($relatedKeyphrases as $relatedKeyphrase) {
+        foreach (WorkspaceUtility::overlayRows(TableNames::RELATED_FOCUSKEYWORD, $relatedKeyphrases) as $relatedKeyphrase) {
             $result['rk' . (int)$relatedKeyphrase['uid']] = [
                 'keyword' => (string)$relatedKeyphrase['keyword'],
                 'synonyms' => (string)$relatedKeyphrase['synonyms'],

@@ -1,0 +1,12 @@
+"sys_workspace"
+,"uid","pid","title"
+,1,0,"Draft"
+"pages"
+,"uid","pid","title","doktype","sys_language_uid","l10n_parent","tx_yoastseo_cornerstone","description","tx_yoastseo_hide_snippet_preview","t3ver_wsid","t3ver_oid","t3ver_state"
+,20,1,"Regular",1,0,0,1,"Now described",0,1,3,0
+,21,1,"Second cornerstone",1,0,0,0,"Has a description",0,1,4,0
+,22,1,"Cornerstone",1,0,0,1,"",0,1,2,2
+,23,1,"New cornerstone",1,0,0,1,"",0,1,0,1
+"sys_refindex"
+,"hash","tablename","recuid","field","ref_table","ref_uid","workspace"
+,"w1","tt_content",9,"bodytext","pages",1,1

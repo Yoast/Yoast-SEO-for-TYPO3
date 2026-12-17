@@ -16,6 +16,7 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Registry;
 use YoastSeoForTypo3\YoastSeo\Constants\TableNames;
 use YoastSeoForTypo3\YoastSeo\Utility\PageAccessUtility;
+use YoastSeoForTypo3\YoastSeo\Utility\WorkspaceUtility;
 use YoastSeoForTypo3\YoastSeo\Utility\YoastUtility;
 
 class CrawlerService
@@ -95,6 +96,7 @@ class CrawlerService
             $pagesToIndex = [];
             foreach (array_chunk($treeList, 1000) as $treeChunk) {
                 $queryBuilder = $this->connectionPool->getQueryBuilderForTable(TableNames::PAGES);
+                $queryBuilder->getRestrictions()->add(WorkspaceUtility::createRestriction());
 
                 if ($languageId > 0) {
                     $select = 'l10n_parent';

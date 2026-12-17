@@ -13,10 +13,13 @@ namespace YoastSeoForTypo3\YoastSeo\Tests\Unit\Service\Ajax;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Context\WorkspaceAspect;
 use TYPO3\CMS\Core\Error\Http\BadRequestException;
 use TYPO3\CMS\Core\Http\JsonResponse;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Http\Stream;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 use YoastSeoForTypo3\YoastSeo\Service\Ajax\CrawlerHandler;
 use YoastSeoForTypo3\YoastSeo\Service\Crawler\CrawlerService;
@@ -24,6 +27,7 @@ use YoastSeoForTypo3\YoastSeo\Service\Crawler\CrawlerService;
 #[CoversClass(CrawlerHandler::class)]
 class CrawlerHandlerTest extends UnitTestCase
 {
+    protected bool $resetSingletonInstances = true;
     protected CrawlerService $crawlerService;
     protected CrawlerHandler $subject;
 
@@ -41,6 +45,25 @@ class CrawlerHandlerTest extends UnitTestCase
         $body->write(json_encode($data));
         $body->rewind();
         return (new ServerRequest(body: $body))->withAttribute('handlerRequest', $handlerRequest);
+    }
+
+    protected function enterWorkspace(int $workspaceId): void
+    {
+        $context = new Context();
+        $context->setAspect('workspace', new WorkspaceAspect($workspaceId));
+        GeneralUtility::setSingletonInstance(Context::class, $context);
+    }
+
+    #[Test]
+    public function testRefusesToCrawlInWorkspace(): void
+    {
+        $this->enterWorkspace(1);
+        $this->crawlerService->expects(self::never())->method('getAmountOfPages');
+        $this->crawlerService->expects(self::never())->method('getIndexInformation');
+
+        $response = $this->subject->handle($this->createRequestWithJsonBody(['site' => 1, 'language' => 0], 'determine'));
+
+        self::assertArrayHasKey('error', json_decode((string)$response->getBody(), true));
     }
 
     #[Test]

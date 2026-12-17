@@ -14,11 +14,14 @@ namespace YoastSeoForTypo3\YoastSeo\Tests\Unit\Service\Ajax;
 use Doctrine\DBAL\Result;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Context\WorkspaceAspect;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\Expression\ExpressionBuilder;
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
 use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 use TYPO3\CMS\Core\Database\Query\Restriction\QueryRestrictionContainerInterface;
+use TYPO3\CMS\Core\Database\Query\Restriction\WorkspaceRestriction;
 use TYPO3\CMS\Core\Http\JsonResponse;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Http\Stream;
@@ -31,6 +34,7 @@ use YoastSeoForTypo3\YoastSeo\Service\ProminentWordsService;
 #[CoversClass(ProminentWordsHandler::class)]
 class ProminentWordsHandlerTest extends UnitTestCase
 {
+    protected bool $resetSingletonInstances = true;
     protected ProminentWordsService $prominentWordsService;
     protected ProminentWordsHandler $subject;
 
@@ -43,8 +47,10 @@ class ProminentWordsHandlerTest extends UnitTestCase
         $this->subject = new ProminentWordsHandler($this->prominentWordsService, $connectionPool);
     }
 
-    protected function registerTcaSchemaFactoryMock(): void
+    protected function registerRestrictionMocks(): void
     {
+        GeneralUtility::addInstance(WorkspaceRestriction::class, $this->createMock(WorkspaceRestriction::class));
+
         if (!class_exists(TcaSchemaFactory::class)) {
             return;
         }
@@ -110,7 +116,7 @@ class ProminentWordsHandlerTest extends UnitTestCase
             ->method('saveProminentWords')
             ->with(1, 0, 'pages', 0, $words);
 
-        $this->registerTcaSchemaFactoryMock();
+        $this->registerRestrictionMocks();
         $response = $this->subject->handle($request);
 
         self::assertInstanceOf(JsonResponse::class, $response);
@@ -129,8 +135,20 @@ class ProminentWordsHandlerTest extends UnitTestCase
             ->method('saveProminentWords')
             ->with(5, null, 'pages', 0, $words);
 
-        $this->registerTcaSchemaFactoryMock();
+        $this->registerRestrictionMocks();
         $this->subject->handle($request);
+    }
+
+    #[Test]
+    public function testHandleDoesNotSaveInWorkspace(): void
+    {
+        $context = new Context();
+        $context->setAspect('workspace', new WorkspaceAspect(1));
+        GeneralUtility::setSingletonInstance(Context::class, $context);
+
+        $this->prominentWordsService->expects(self::never())->method('saveProminentWords');
+
+        $this->subject->handle($this->createRequestWithJsonBody(['words' => ['seo' => 10], 'uid' => 1]));
     }
 
     #[Test]

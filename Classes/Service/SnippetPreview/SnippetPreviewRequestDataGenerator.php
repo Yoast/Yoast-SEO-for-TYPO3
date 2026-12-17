@@ -18,6 +18,7 @@ use TYPO3\CMS\Frontend\Page\CacheHashCalculator;
 use YoastSeoForTypo3\YoastSeo\Constants\TableNames;
 use YoastSeoForTypo3\YoastSeo\Dto\RequestData;
 use YoastSeoForTypo3\YoastSeo\Service\UrlService;
+use YoastSeoForTypo3\YoastSeo\Utility\WorkspaceUtility;
 
 class SnippetPreviewRequestDataGenerator
 {
@@ -180,7 +181,8 @@ class SnippetPreviewRequestDataGenerator
      */
     protected function getRecordArray(string $tableName, int $recordId): array
     {
-        return BackendUtility::getRecord($tableName, $recordId) ?? [];
+        $record = BackendUtility::getRecord($tableName, $recordId);
+        return $record === null ? [] : (WorkspaceUtility::overlayRecord($tableName, $record) ?? []);
     }
 
     /**

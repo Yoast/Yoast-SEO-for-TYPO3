@@ -23,7 +23,7 @@ use YoastSeoForTypo3\YoastSeo\Constants\TableNames;
 class PageAccessUtility
 {
     /**
-     * Not keyed by backend user: assumes one user per request.
+     * Not keyed by backend user or workspace: assumes one of each per request.
      *
      * @var array<int, int[]>
      */
@@ -54,8 +54,10 @@ class PageAccessUtility
         }
 
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable(TableNames::PAGES);
-        $queryBuilder->getRestrictions()->removeAll()->add(GeneralUtility::makeInstance(DeletedRestriction::class));
-        $queryBuilder->select('uid')
+        $queryBuilder->getRestrictions()->removeAll()
+            ->add(GeneralUtility::makeInstance(DeletedRestriction::class))
+            ->add(WorkspaceUtility::createRestriction());
+        $queryBuilder->select('uid', 't3ver_oid')
             ->from(TableNames::PAGES)
             ->where(
                 $queryBuilder->expr()->eq('pid', $queryBuilder->createNamedParameter($id, Connection::PARAM_INT)),
@@ -66,6 +68,8 @@ class PageAccessUtility
             $queryBuilder->andWhere(QueryHelper::stripLogicalOperatorPrefix($permClause));
         }
         foreach ($queryBuilder->executeQuery()->fetchAllAssociative() as $row) {
+            // A page moved in a workspace is found as its move pointer, which carries the live uid in t3ver_oid
+            $row['uid'] = (int)$row['t3ver_oid'] ?: (int)$row['uid'];
             if ($begin <= 0) {
                 $theList .= ',' . $row['uid'];
             }

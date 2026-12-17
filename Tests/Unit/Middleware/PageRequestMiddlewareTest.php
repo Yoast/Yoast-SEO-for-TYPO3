@@ -81,6 +81,28 @@ class PageRequestMiddlewareTest extends UnitTestCase
     }
 
     #[Test]
+    public function yoastRequestRendersSignedWorkspace(): void
+    {
+        $this->yoastRequestService->method('isValidRequest')->willReturn(true);
+        $this->yoastRequestService->method('getWorkspaceId')->willReturn(3);
+
+        $this->subject->process(new ServerRequest('https://example.com/'), $this->handler);
+
+        self::assertSame(3, $this->context->getPropertyFromAspect('workspace', 'id'));
+    }
+
+    #[Test]
+    public function invalidRequestKeepsLiveWorkspace(): void
+    {
+        $this->yoastRequestService->method('isValidRequest')->willReturn(false);
+        $this->yoastRequestService->method('getWorkspaceId')->willReturn(3);
+
+        $this->subject->process(new ServerRequest('https://example.com/'), $this->handler);
+
+        self::assertSame(0, $this->context->getPropertyFromAspect('workspace', 'id'));
+    }
+
+    #[Test]
     public function yoastRequestDisablesCachingOnExistingCacheInstruction(): void
     {
         if (!class_exists(CacheInstruction::class)) {
