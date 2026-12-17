@@ -7,19 +7,17 @@
  * LICENSE.txt file that was distributed with this source code.
  */
 
+use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 use YoastSeoForTypo3\Sitepackage\Controller\RecordController;
 
 defined('TYPO3') || die();
 
-ExtensionManagementUtility::addTypoScriptConstants(
-    "@import 'EXT:sitepackage/Configuration/TypoScript/constants.typoscript'"
-);
-
-ExtensionManagementUtility::addTypoScriptSetup(
-    "@import 'EXT:sitepackage/Configuration/TypoScript/setup.typoscript'"
-);
+// v12 does not auto-load Configuration/user.tsconfig
+if ((new Typo3Version())->getMajorVersion() < 13) {
+    ExtensionManagementUtility::addUserTSConfig("@import 'EXT:sitepackage/Configuration/user.tsconfig'");
+}
 
 ExtensionUtility::configurePlugin(
     'Sitepackage',

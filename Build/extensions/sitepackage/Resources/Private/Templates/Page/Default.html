@@ -1,0 +1,73 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+
+<a class="skip-link" href="#content">Skip to content</a>
+
+<header class="site-header">
+    <div class="site-header__top">
+        <f:link.page pageUid="{rootPageId}" class="site-title">{siteTitle}</f:link.page>
+        <nav class="language-menu" aria-label="Language">
+            <ul>
+                <f:for each="{languageNavigation}" as="language">
+                    <f:if condition="{language.available}">
+                        <li>
+                            <f:if condition="{language.active}">
+                                <f:then><a href="{language.link}" hreflang="{language.hreflang}" lang="{language.hreflang}" aria-current="true">{language.navigationTitle}</a></f:then>
+                                <f:else><a href="{language.link}" hreflang="{language.hreflang}" lang="{language.hreflang}">{language.navigationTitle}</a></f:else>
+                            </f:if>
+                        </li>
+                    </f:if>
+                </f:for>
+            </ul>
+        </nav>
+    </div>
+    <nav class="main-menu" aria-label="Main">
+        <ul>
+            <f:for each="{mainNavigation}" as="item">
+                <li>
+                    <f:if condition="{item.current}">
+                        <f:then><a href="{item.link}" aria-current="page">{item.title}</a></f:then>
+                        <f:else><a href="{item.link}" class="{f:if(condition: item.active, then: 'is-active')}">{item.title}</a></f:else>
+                    </f:if>
+                </li>
+            </f:for>
+        </ul>
+    </nav>
+</header>
+
+<f:for each="{mainNavigation}" as="item">
+    <f:if condition="{item.active} && {item.children}">
+        <nav class="sub-menu" aria-label="{item.title}">
+            <ul>
+                <li>
+                    <f:if condition="{item.current}">
+                        <f:then><a href="{item.link}" aria-current="page">{item.title}</a></f:then>
+                        <f:else><a href="{item.link}">{item.title}</a></f:else>
+                    </f:if>
+                </li>
+                <f:for each="{item.children}" as="child">
+                    <li>
+                        <f:if condition="{child.current}">
+                            <f:then><a href="{child.link}" aria-current="page">{child.title}</a></f:then>
+                            <f:else><a href="{child.link}">{child.title}</a></f:else>
+                        </f:if>
+                    </li>
+                </f:for>
+            </ul>
+        </nav>
+    </f:if>
+</f:for>
+
+<main id="content" class="site-main">
+    <f:format.raw>{content}</f:format.raw>
+    <f:if condition="{contentSecondary}">
+        <aside class="content-secondary">
+            <f:format.raw>{contentSecondary}</f:format.raw>
+        </aside>
+    </f:if>
+</main>
+
+<footer class="site-footer">
+    <p>{siteTitle} is demo content for <a href="https://github.com/Yoast/Yoast-SEO-for-TYPO3">Yoast SEO for TYPO3</a>.</p>
+</footer>
+
+</html>

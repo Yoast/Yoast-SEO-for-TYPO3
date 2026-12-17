@@ -1,0 +1,259 @@
+:root {
+    --porcelain: #f6f8f4;
+    --celadon: #dce7d8;
+    --celadon-deep: #c3d4be;
+    --ink: #1d2a22;
+    --matcha: #4a7323;
+    --liquor: #8c6a1f;
+
+    --font-display: Optima, Candara, "Segoe UI", "Noto Sans", sans-serif;
+    --font-text: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+
+    --measure: 40rem;
+    --gutter: clamp(1.25rem, 4vw, 3rem);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--porcelain);
+    color: var(--ink);
+    font: 1.125rem/1.7 var(--font-text);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+a {
+    color: var(--matcha);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+a:hover {
+    text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+    outline: 3px solid var(--matcha);
+    outline-offset: 2px;
+}
+
+.skip-link {
+    position: absolute;
+    left: -999px;
+}
+
+.skip-link:focus {
+    left: var(--gutter);
+    top: 0.5rem;
+    background: var(--porcelain);
+    padding: 0.25rem 0.75rem;
+    z-index: 1;
+}
+
+/* Header */
+
+.site-header {
+    background: var(--celadon);
+    padding: 2rem var(--gutter) 0;
+    font-family: var(--font-display);
+}
+
+.site-header__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.site-title {
+    color: var(--ink);
+    text-decoration: none;
+    font-size: clamp(2.5rem, 7vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: 0.01em;
+}
+
+.site-header ul,
+.sub-menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.language-menu ul {
+    gap: 1rem;
+    font-size: 0.95rem;
+}
+
+.language-menu a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.language-menu a[aria-current] {
+    text-decoration: underline;
+    text-decoration-color: var(--matcha);
+    text-decoration-thickness: 2px;
+}
+
+.main-menu {
+    margin-top: 1.75rem;
+    border-top: 1px solid var(--celadon-deep);
+}
+
+.main-menu ul {
+    gap: 0 1.5rem;
+}
+
+.main-menu a {
+    display: block;
+    padding: 0.75rem 0;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+}
+
+.main-menu a:hover,
+.main-menu a.is-active,
+.main-menu a[aria-current] {
+    border-bottom-color: var(--matcha);
+}
+
+.sub-menu {
+    padding: 0.75rem var(--gutter);
+    border-bottom: 1px solid var(--celadon);
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+}
+
+.sub-menu ul {
+    gap: 0 1.25rem;
+}
+
+.sub-menu a {
+    color: var(--ink);
+}
+
+.sub-menu a[aria-current] {
+    color: var(--matcha);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Content */
+
+.site-main {
+    flex: 1;
+    width: 100%;
+    max-width: calc(var(--measure) + 2 * var(--gutter));
+    padding: 3rem var(--gutter) 4rem;
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.2;
+    margin: 2.5rem 0 0.75rem;
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-top: 0;
+}
+
+h2 {
+    font-size: 1.6rem;
+}
+
+h3 {
+    font-size: 1.25rem;
+}
+
+p,
+ul,
+ol,
+table {
+    margin: 0 0 1.25rem;
+}
+
+.frame + .frame h1 {
+    margin-top: 2.5rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    border-bottom: 1px solid var(--celadon-deep);
+}
+
+thead th {
+    font-family: var(--font-display);
+    border-bottom: 2px solid var(--liquor);
+}
+
+.content-secondary {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--celadon-deep);
+}
+
+/* News */
+
+.news .article {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--celadon);
+}
+
+.news .article .header h3 {
+    margin-top: 0;
+}
+
+.news .footer,
+.news .news-list-date,
+.news .extra {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    color: var(--liquor);
+}
+
+.news img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Footer */
+
+.site-footer {
+    background: var(--ink);
+    color: var(--celadon);
+    padding: 2rem var(--gutter);
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+}
+
+.site-footer p {
+    margin: 0;
+}
+
+.site-footer a {
+    color: var(--porcelain);
+}

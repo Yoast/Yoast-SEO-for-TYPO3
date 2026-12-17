@@ -1,0 +1,5 @@
+name: yoast-seo-for-typo3/sitepackage
+label: 'Yoast SEO for TYPO3 :: Sitepackage'
+dependencies:
+  - typo3/fluid-styled-content
+  - georgringer/news

@@ -1,7 +1,8 @@
 #!/bin/bash
 
-ABSOLUTE_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}/.")"
+## Description: Install fresh TYPO3 12, 13 and 14 instances with demo content
 
-$ABSOLUTE_PATH/install-v13
-$ABSOLUTE_PATH/install-v12
-$ABSOLUTE_PATH/install-v14
+set -e
+for v in 12 13 14; do
+    /mnt/ddev_config/scripts/install-typo3.sh "$v"
+done

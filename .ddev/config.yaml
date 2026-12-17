@@ -15,7 +15,7 @@ additional_hostnames:
 additional_fqdns: [ ]
 database:
   type: mariadb
-  version: "10.4"
+  version: "10.11"
 performance_mode: none
 use_dns_when_possible: true
 composer_version: "2"
